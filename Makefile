@@ -5,9 +5,11 @@ TITLE_ID    := PSHE00000
 CONTENT_ID  := IV0000-PSHE00000_00-PS4HOMEEDITOR000
 
 # Libraries linked into the ELF.
-LIBS        :=	-lc -lkernel -lc++ -lSceVideoOut -lSceAudioOut -lSceSysmodule -lSceFreeType -lScePad \
+# SDL-PS4's CMake configuration reports these as its static-link dependencies.
+# Static archives do not carry their dependent libraries into the final app.
+LIBS        := -lc -lkernel -lc++ -lSceVideoOut -lSceAudioOut -lSceSysmodule -lSceFreeType -lScePad \
 				-lSceUserService -lSceSystemService -lSceCommonDialog -lSceImeDialog -lSceMsgDialog \
-				-ljbc -lSQLite -lSDL2
+				-ljbc -lSQLite -lSDL2 -lm -lpthread -lSceSysUtil -lScePigletv2VSH
 
 # Additional compile flags.
 #EXTRAFLAGS  := 
