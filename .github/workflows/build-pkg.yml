@@ -123,7 +123,15 @@ jobs:
               r'\1\n    char module_path[512];\n\n    SDL_Log("PS4_PigletInit\\n");',
               s, count=1)
           if n != 1:
-              raise SystemExit(f"Piglet patch failed: {n}")
+              raise SystemExit(f"Piglet module_path patch failed: {n}")
+          path_decl = '    const char *path = SDL_GetHint(SDL_HINT_PS4_PIGLET_MODULES_PATH);'
+          if s.count(path_decl) != 1:
+              raise SystemExit(f"Piglet path declaration count unexpected: {s.count(path_decl)}")
+          s = s.replace(path_decl, '', 1)
+          module_decl = '    char module_path[512];'
+          if s.count(module_decl) != 1:
+              raise SystemExit(f"Piglet module_path declaration count unexpected: {s.count(module_decl)}")
+          s = s.replace(module_decl, module_decl + '\n    ' + path_decl.strip(), 1)
           p.write_text(s)
           PY
 
