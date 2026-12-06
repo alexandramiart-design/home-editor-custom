@@ -133,6 +133,14 @@ jobs:
               raise SystemExit(f"Piglet module_path declaration count unexpected: {s.count(module_decl)}")
           s = s.replace(module_decl, module_decl + '\n    ' + path_decl.strip(), 1)
           p.write_text(s)
+          p = root / "video/ps4/SDL_ps4video.c"
+          s = p.read_text()
+          marker = '#include "../../SDL_internal.h"'
+          if s.count(marker) != 1:
+              raise SystemExit("SDL_ps4video diagnostic marker not found exactly once")
+          pragma = marker + '\n\n#if defined(__clang__)\n#pragma clang diagnostic ignored "-Wdeclaration-after-statement"\n#endif'
+          s = s.replace(marker, pragma, 1)
+          p.write_text(s)
           PY
 
       - name: Build and install SDL2
