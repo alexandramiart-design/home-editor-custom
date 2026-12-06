@@ -1,0 +1,132 @@
+name: Build PS4 Home Editor PKG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "work/**"]
+    paths:
+      - "HomeEditor/**"
+      - "include/**"
+      - "Makefile"
+      - ".github/workflows/build-pkg.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout custom project
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream resources
+        uses: actions/checkout@v4
+        with:
+          repository: francistudor/PS4-Home-Editor
+          path: upstream
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake curl unzip libicu-dev libssl-dev
+
+      - name: Install OpenOrbis toolchain v0.5.4
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
+            -o /tmp/openorbis.tar.gz
+          mkdir -p "$RUNNER_TEMP/openorbis"
+          tar -xzf /tmp/openorbis.tar.gz -C "$RUNNER_TEMP/openorbis"
+          OO_ROOT="$(dirname "$(find "$RUNNER_TEMP/openorbis" -name link.x -type f -print -quit)")"
+          test -n "$OO_ROOT"
+          echo "OO_PS4_TOOLCHAIN=$OO_ROOT" >> "$GITHUB_ENV"
+          echo "$OO_ROOT/bin/linux" >> "$GITHUB_PATH"
+          echo "OpenOrbis root: $OO_ROOT"
+
+      - name: Install PkgTool.Core
+        run: |
+          mkdir -p "$OO_PS4_TOOLCHAIN/bin/linux"
+          curl -fL --retry 3 \
+            https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip \
+            -o /tmp/pkgtool.zip
+          unzip -o /tmp/pkgtool.zip -d "$OO_PS4_TOOLCHAIN/bin/linux"
+          chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
+
+      - name: Checkout PS4 libraries
+        uses: actions/checkout@v4
+        with:
+          repository: bucanero/libSQLite-ps4
+          path: deps/libSQLite-ps4
+
+      - name: Checkout libjbc
+        uses: actions/checkout@v4
+        with:
+          repository: bucanero/ps4-libjbc
+          path: deps/ps4-libjbc
+
+      - name: Checkout SDL2 for PS4
+        uses: actions/checkout@v4
+        with:
+          repository: bucanero/SDL-PS4
+          ref: ps4
+          path: deps/SDL-PS4
+
+      - name: Build and install libSQLite
+        working-directory: deps/libSQLite-ps4
+        run: make install
+
+      - name: Build and install libjbc
+        working-directory: deps/ps4-libjbc
+        run: make install
+
+      - name: Build and install SDL2
+        working-directory: deps/SDL-PS4
+        run: |
+          mkdir -p orbis
+          cd orbis
+          cmake --toolchain ../cmake/openorbis.cmake ..
+          make -j2
+          install -m 0644 libSDL2.a "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
+          mkdir -p "$OO_PS4_TOOLCHAIN/include/SDL2"
+          cp -a ../include/*.h "$OO_PS4_TOOLCHAIN/include/SDL2/"
+          cp -a include/*.h "$OO_PS4_TOOLCHAIN/include/SDL2/" || true
+
+      - name: Restore original licensed project assets
+        run: |
+          mkdir -p assets/images assets/fonts sce_module sce_sys/about
+          cp upstream/assets/images/VIRTUAL_ALL.png assets/images/
+          cp upstream/assets/images/glyphs.png assets/images/
+          cp upstream/assets/images/pointer.png assets/images/
+          cp upstream/assets/fonts/Roboto-Regular.ttf assets/fonts/
+          cp upstream/sce_module/libc.prx sce_module/
+          cp upstream/sce_module/libSceFios2.prx sce_module/
+          cp upstream/sce_sys/about/right.sprx sce_sys/about/
+          cp upstream/sce_sys/icon0.png sce_sys/
+          cp upstream/sce_sys/pic0.png sce_sys/
+          cp upstream/sce_sys/pic1.png sce_sys/
+          test -s assets/fonts/Roboto-Regular.ttf
+          test -s assets/images/pointer.png
+          test -s sce_sys/about/right.sprx
+
+      - name: Verify required PS4 build inputs
+        run: |
+          test -x "$OO_PS4_TOOLCHAIN/bin/linux/create-gp4"
+          test -x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
+          test -f "$OO_PS4_TOOLCHAIN/lib/libSQLite.a"
+          test -f "$OO_PS4_TOOLCHAIN/lib/libjbc.a"
+          test -f "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
+          test -f sce_sys/icon0.png
+          test -f sce_sys/pic0.png
+          test -f sce_sys/pic1.png
+
+      - name: Build PKG
+        run: make clean all
+
+      - name: Upload installable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS4-Home-Editor-Custom-${{ github.sha }}
+          path: "*.pkg"
+          if-no-files-found: error
+          retention-days: 30
