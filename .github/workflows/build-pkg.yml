@@ -17,16 +17,16 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout custom project
-        uses: actions/checkout@v4
-        with:
-          ref: work/ci-build-ps4-pkg
+      - name: Download custom project archive
+        run: |
+          curl -fL --retry 3 https://codeload.github.com/alexandramiart-design/home-editor-custom/tar.gz/refs/heads/work/ci-build-ps4-pkg -o /tmp/custom.tar.gz
+          tar -xzf /tmp/custom.tar.gz --strip-components=1 -C .
 
-      - name: Checkout upstream resources
-        uses: actions/checkout@v4
-        with:
-          repository: francistudor/PS4-Home-Editor
-          path: upstream
+      - name: Download upstream resources archive
+        run: |
+          mkdir -p upstream
+          curl -fL --retry 3 https://codeload.github.com/francistudor/PS4-Home-Editor/tar.gz/refs/heads/main -o /tmp/upstream.tar.gz
+          tar -xzf /tmp/upstream.tar.gz --strip-components=1 -C upstream
 
       - name: Install host dependencies
         run: |
