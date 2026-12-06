@@ -1,27 +1,43 @@
-# PS4 Home Editor
-PS4 Home Editor allows you to customize your PS4 home menu to your liking without having to manually edit the application database.
+# PS4 Home Editor — édition personnalisée
 
-## What can this app do?
-* Change titles of Apps/Games
-* Replace app icons
-* Show / Hide apps
-* Rearrange tiles
-* Modify app age restrictions
-* Change app display locations
-* Toggle app removability
+Version personnalisée de **PS4 Home Editor**, sous licence GNU GPL v3.0.
 
-## Quality of life
-* Restore missing homebrew apps with Rebuild Database
-* Use "Apply for" to edit a setting for multiple users at once
-* See how your home screen will look as you edit it
-* Automatic database backups
+## Fonctions héritées du projet original
 
-## Tips
-* After saving database changes, go in and out of the Internet Browser to refresh your menu
-* When updating an app icon, you can go into rest mode instead of restarting to update
+- Modifier le nom des applications et des jeux
+- Remplacer les icônes des applications
+- Afficher ou masquer les applications
+- Réorganiser les tuiles de l'écran d'accueil
+- Modifier les restrictions d'âge
+- Modifier l'emplacement d'affichage des applications
+- Autoriser ou empêcher la suppression d'une application
+- Restaurer les applications homebrew manquantes avec la reconstruction de la base de données
+- Appliquer un réglage à plusieurs utilisateurs
+- Prévisualiser l'écran d'accueil pendant les modifications
+- Créer des sauvegardes automatiques de la base de données
 
-# Building Requirements
-To build the project, you will need to have:
-* [OpenOrbis SDK](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain)
-* [libjbc](https://github.com/bucanero/ps4-libjbc)
-* [libSQLite](https://github.com/bucanero/libSQLite-ps4)
+## Objectifs de cette version
+
+- Traduire l'interface de l'application en français
+- Étudier la personnalisation des icônes de la zone de fonctions (Notifications, Amis, Événements, Messages, Trophées, Paramètres, Alimentation)
+- Étudier les possibilités de réorganisation et de masquage des éléments système
+- Préparer une compilation automatisée du PKG avec GitHub Actions
+
+**Important :** les fonctions de la zone de fonctions ne sont pas encore implémentées. Le code original modifie principalement la base de données des applications de l'écran d'accueil. La personnalisation de la zone de fonctions relève aussi du système de thèmes PS4 et doit être développée et testée séparément.
+
+## Compilation
+
+La compilation du projet original nécessite notamment :
+
+- OpenOrbis PS4 Toolchain
+- libjbc
+- libSQLite
+- SDL2 et les bibliothèques PS4 correspondantes
+
+Les ressources binaires d'origine doivent également être présentes dans le dépôt avant de pouvoir produire un PKG complet.
+
+## Projet d'origine
+
+Code source : https://github.com/francistudor/PS4-Home-Editor
+
+Le projet d'origine est distribué sous licence GNU General Public License v3.0. Cette version conserve cette licence.
