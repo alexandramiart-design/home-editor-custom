@@ -46,6 +46,14 @@ jobs:
           echo "$OO_ROOT/bin/linux" >> "$GITHUB_PATH"
           echo "OpenOrbis root: $OO_ROOT"
 
+      - name: Restore OpenOrbis audio headers
+        run: |
+          mkdir -p "$OO_PS4_TOOLCHAIN/include/orbis/_types"
+          curl -fL --retry 3 https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/v0.5.4/include/orbis/AudioOut.h -o "$OO_PS4_TOOLCHAIN/include/orbis/AudioOut.h"
+          curl -fL --retry 3 https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/v0.5.4/include/orbis/_types/audio_out.h -o "$OO_PS4_TOOLCHAIN/include/orbis/_types/audio_out.h"
+          test -s "$OO_PS4_TOOLCHAIN/include/orbis/AudioOut.h"
+          test -s "$OO_PS4_TOOLCHAIN/include/orbis/_types/audio_out.h"
+
       - name: Install PkgTool.Core
         run: |
           mkdir -p "$OO_PS4_TOOLCHAIN/bin/linux"
