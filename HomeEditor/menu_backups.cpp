@@ -25,7 +25,7 @@ void updateBackups(std::vector<BackupFile>& backupFiles, std::vector<SDL_Texture
 		backupFile.fileName = "autobackup.bak";
 		backupFile.filePath = "/data/HomeEditor/backups/auto/autobackup.bak";
 
-		textBackupOptions.push_back(CreateText(renderer, "Automatic Backup", smallFont, fgColor));
+		textBackupOptions.push_back(CreateText(renderer, "Sauvegarde automatique", smallFont, fgColor));
 		backupFiles.push_back(backupFile);
 	}
 
@@ -42,9 +42,9 @@ void updateBackups(std::vector<BackupFile>& backupFiles, std::vector<SDL_Texture
 }
 
 void backups_init() {
-    textBackupOptions.push_back(CreateText(renderer, "Create backup", smallFont, fgColor));
-	textBackupOptions.push_back(CreateText(renderer, "Restore backup", smallFont, fgColor));
-	textBackupOptions.push_back(CreateText(renderer, "Delete backup", smallFont, fgColor));
+    textBackupOptions.push_back(CreateText(renderer, "Créer une sauvegarde", smallFont, fgColor));
+	textBackupOptions.push_back(CreateText(renderer, "Restaurer une sauvegarde", smallFont, fgColor));
+	textBackupOptions.push_back(CreateText(renderer, "Supprimer une sauvegarde", smallFont, fgColor));
 	textBackupOptions.push_back(CreateText(renderer, " ", smallFont, fgColor));
 }
 
@@ -73,7 +73,7 @@ void backups_run() {
             switch (optionPosition) {
                 case 0: {
                     char backupNameBuffer[128+1] = {};
-                    if (osk_dialog_get_text("Enter backup name:", backupNameBuffer, 128, userId)) {
+                    if (osk_dialog_get_text("Nom de la sauvegarde :", backupNameBuffer, 128, userId)) {
                         std::string backupName = backupNameBuffer;
                         if (copyOperation("/system_data/priv/mms/app.db", ("/data/HomeEditor/backups/" + backupName + ".bak").c_str()) == 0) {
                             updateBackups(backupFiles, textBackupOptions);
@@ -81,39 +81,39 @@ void backups_run() {
                             selectedBackup = 0;
                         }
                         else {
-                            show_message("Failed to create backup.");
+                            show_message("Échec de la création de la sauvegarde.");
                         }
                     }
                     break;
                 }
                 case 1: {
                     if (selectedBackup >= backupFiles.size()) {
-                        show_message("No backup selected!");
+                        show_message("Aucune sauvegarde sélectionnée !");
                         break;
                     }
-                    if (show_dialog(DIALOG_TYPE_YESNO, ("Are you sure you want to restore " + backupFiles.at(selectedBackup).fileName + "?").c_str())) {
+                    if (show_dialog(DIALOG_TYPE_YESNO, ("Voulez-vous vraiment restaurer " + backupFiles.at(selectedBackup).fileName + "?").c_str())) {
                         if (copyOperation(backupFiles.at(selectedBackup).filePath.c_str(), "/system_data/priv/mms/app.db") == 0) {
-                            notify_popup(NOTIF_ICON, "Backup restored!");
+                            notify_popup(NOTIF_ICON, "Sauvegarde restaurée !");
                         }
                         else {
-                            show_message("Failed to restore backup!");
+                            show_message("Échec de la restauration de la sauvegarde !");
                         }
                     }
                     break;
                 }
                 case 2: {
                     if (selectedBackup >= backupFiles.size()) {
-                        show_message("No backup selected!");
+                        show_message("Aucune sauvegarde sélectionnée !");
                         break;
                     }
-                    if (show_dialog(DIALOG_TYPE_YESNO, ("Are you sure you want to delete " + backupFiles.at(selectedBackup).fileName + "?").c_str())) {
+                    if (show_dialog(DIALOG_TYPE_YESNO, ("Voulez-vous vraiment supprimer " + backupFiles.at(selectedBackup).fileName + "?").c_str())) {
                         if (remove(backupFiles.at(selectedBackup).filePath.c_str()) == 0) {
                             updateBackups(backupFiles, textBackupOptions);
                             optionPosition = 0;
                             selectedBackup = 0;
                         }
                         else {
-                            show_message("Failed to delete backup!");
+                            show_message("Échec de la suppression de la sauvegarde !");
                         }
                     }
                     break;
