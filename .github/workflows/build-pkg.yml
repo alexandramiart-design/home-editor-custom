@@ -99,20 +99,31 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("deps/SDL-PS4/src/joystick/ps4/SDL_sysjoystick.c")
+          import re
+          root = Path("deps/SDL-PS4/src")
+          p = root / "joystick/ps4/SDL_sysjoystick.c"
           s = p.read_text()
-          s = s.replace(
-              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickRumble:",
-              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    OrbisPadVibeParam param = {high_frequency_rumble / 256, low_frequency_rumble / 256};\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickRumble:"
-          )
-          s = s.replace("    OrbisPadVibeParam param = {high_frequency_rumble / 256, low_frequency_rumble / 256};\n    scePadSetVibration", "    scePadSetVibration")
-          s = s.replace(
-              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickSetLED:",
-              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    OrbisPadColor color = {red, green, blue, 255};\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickSetLED:"
-          )
-          s = s.replace("    OrbisPadColor color = {red, green, blue, 255};\n    scePadSetLightBar", "    scePadSetLightBar")
-          if "OrbisPadVibeParam param" not in s or "OrbisPadColor color" not in s:
-              raise SystemExit("SDL2 source patch did not apply")
+          s, n1 = re.subn(
+              r'(PS4_JoystickRumble\(SDL_Joystick \*joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble\) \{\s*int index = \(int\) SDL_JoystickInstanceID\(joystick\);)',
+              r'\1\n    OrbisPadVibeParam param = {high_frequency_rumble / 256, low_frequency_rumble / 256};',
+              s, count=1)
+          s, n2 = re.subn(
+              r'(PS4_JoystickSetLED\(SDL_Joystick \*joystick, Uint8 red, Uint8 green, Uint8 blue\) \{\s*int index = \(int\) SDL_JoystickInstanceID\(joystick\);)',
+              r'\1\n    OrbisPadColor color = {red, green, blue, 255};',
+              s, count=1)
+          s = re.sub(r'\n\s*OrbisPadVibeParam param = \{high_frequency_rumble / 256, low_frequency_rumble / 256\};(?=\s*scePadSetVibration)', '', s)
+          s = re.sub(r'\n\s*OrbisPadColor color = \{red, green, blue, 255\};(?=\s*scePadSetLightBar)', '', s)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit(f"Joystick patch failed: rumble={n1}, LED={n2}")
+          p.write_text(s)
+          p = root / "video/ps4/SDL_ps4piglet.c"
+          s = p.read_text()
+          s, n = re.subn(
+              r'(int PS4_PigletInit\(\) \{\s*)\n\s*SDL_Log\("PS4_PigletInit\\n"\);\s*char module_path\[512\];',
+              r'\1\n    char module_path[512];\n\n    SDL_Log("PS4_PigletInit\\n");',
+              s, count=1)
+          if n != 1:
+              raise SystemExit(f"Piglet patch failed: {n}")
           p.write_text(s)
           PY
 
