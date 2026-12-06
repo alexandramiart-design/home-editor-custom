@@ -75,7 +75,7 @@ int callback(void *data, int argc, char **argv, char **colName) {
 	}
 
 	newItem.titleId = 			argv[0];
-	newItem.titleName = 		((argv[1] != NULL) ? argv[1] : "Unknown");
+	newItem.titleName = 		((argv[1] != NULL) ? argv[1] : "Inconnu");
 	newItem.metaDataPath = 		((argv[2] != NULL) ? argv[2] : "/system_ex/app/NPXS20133/sce_sys");
 	newItem.parentalLevel = 	((argv[3] != NULL) ? argv[3] : "0");
 	newItem.visible = 			((argv[4] != NULL && *argv[4] == '1') ? true : false);
@@ -127,7 +127,7 @@ int getMenu(std::string tableName, sqlite3* db, std::vector<MenuItem>& items, in
 	if (folder == "") {
 		items.push_back(MenuItem());
 		items.back().titleId = "VIRTUAL_ALL";
-		items.back().titleName = "All Items";
+		items.back().titleName = "Tous les éléments";
 		items.back().metaDataPath = APP_PATH "images/VIRTUAL_ALL.png";
 		items.back().hasContent = true;
 		items.back().contentCondition =	"1 = 1 ORDER BY titleName ASC";
@@ -221,8 +221,8 @@ void multiSetValue(std::vector<std::string> tableNames, sqlite3*& db, std::strin
 void updateIcon(MenuItem item) {
 	std::string imagePath = "";
 
-	if (show_dialog(DIALOG_TYPE_YESNO, "Do you want to transfer the image from a USB?")) {
-		show_message("Put your image in /ICONS/, then press OK");
+	if (show_dialog(DIALOG_TYPE_YESNO, "Voulez-vous importer une image depuis une clé USB ?")) {
+		show_message("Place ton image dans /ICONS/, puis appuie sur OK");
 		for (int i = 0; i <= 7; i++) {
 			std::vector<std::string> dirContents = listDirContents("/mnt/usb" + std::to_string(i) + "/ICONS/");
 			if (!dirContents.empty()) {
@@ -233,12 +233,12 @@ void updateIcon(MenuItem item) {
 				break;
 			}
 			else if (i == 7) {
-				show_message("Couldn't find new image");
+				show_message("Impossible de trouver la nouvelle image");
 			}
 		}
 	} 
 	else {
-		show_message("Put your image in /data/HomeEditor/icons/, then press OK");
+		show_message("Place ton image dans /data/HomeEditor/icons/, puis appuie sur OK");
 		std::vector<std::string> dirContents = listDirContents("/data/HomeEditor/icons/");
 		if (!dirContents.empty()) {
 			std::string iconName = icon_select_run("/data/HomeEditor/icons/", dirContents);
@@ -247,7 +247,7 @@ void updateIcon(MenuItem item) {
 			}
 		}
 		else {
-			show_message("Couldn't find new image");
+			show_message("Impossible de trouver la nouvelle image");
 		}
 	}
 	if (imagePath != "") {
@@ -278,7 +278,7 @@ void updateIcon(MenuItem item) {
 			}
 		}
 		if (!doOverwrite) {
-			if (show_dialog(DIALOG_TYPE_YESNO, "Failed to backup original file. Continue anyway?")) {
+			if (show_dialog(DIALOG_TYPE_YESNO, "Échec de la sauvegarde du fichier original. Continuer quand même ?")) {
 				doOverwrite = true;
 			}
 		}
@@ -288,7 +288,7 @@ void updateIcon(MenuItem item) {
 			// Load the image into memory
 			uint8_t* imgData = stbi_load(imagePath.c_str(), &width, &height, &depth, 4);
 			if (!imgData) {
-				show_message("Could not load new image");
+				show_message("Impossible de charger la nouvelle image");
 				return;
 			}
 			// Check if we can write to the path
@@ -303,10 +303,10 @@ void updateIcon(MenuItem item) {
 			}
 			// Notify the user
 			if (rc1 != 0 && rc2 != 0) {
-				notify_popup(NOTIF_ICON, "Success! Restart to see changes!");
+				notify_popup(NOTIF_ICON, "Réussi ! Redémarre la console pour voir les changements !");
 			}	
 			else {
-				show_message("Failed to update icon. Icon may be corrupted.");
+				show_message("Échec du remplacement de l'icône. Elle est peut-être corrompue.");
 			}
 			// Clean up
 			stbi_image_free(imgData);
@@ -315,20 +315,20 @@ void updateIcon(MenuItem item) {
 }
 
 void edit_init() {
-	textEditorOptions.push_back(CreateText(renderer, "Edit Name", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Replace Icon (For all users)", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Toggle Visibility", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Change Sort Priority", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Modifier le nom", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Remplacer l'icône (tous les utilisateurs)", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Afficher / masquer", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Modifier l'ordre d'affichage", smallFont, fgColor));
 	textEditorOptions.push_back(CreateText(renderer, " ", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Change Parental Level", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Change Display Location", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Toggle Removability", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Modifier le contrôle parental", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Modifier l'emplacement d'affichage", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Autoriser / interdire la suppression", smallFont, fgColor));
 	textEditorOptions.push_back(CreateText(renderer, " ", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Apply for only me", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Apply for all", smallFont, fgColor));
-	textEditorOptions.push_back(CreateText(renderer, "Apply for all but me", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Appliquer uniquement à moi", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Appliquer à tous", smallFont, fgColor));
+	textEditorOptions.push_back(CreateText(renderer, "Appliquer à tous sauf moi", smallFont, fgColor));
 
-	textSelect = CreateText(renderer, "Select", smallFont, fgColor);
+	textSelect = CreateText(renderer, "Sélectionner", smallFont, fgColor);
 
 	// Get index of current user
 	for (int i = 0; i < userIds.size(); i++) {
@@ -344,7 +344,7 @@ void edit_init() {
 		memset(name, 0, sizeof(name));
 		sceUserServiceGetUserName(id, name, sizeof(name));
 
-		std::string username = "User: " + std::string(name);
+		std::string username = "Utilisateur : " + std::string(name);
 		textUsernames.push_back(CreateText(renderer, username.c_str(), smallFont, fgColor));
 	}
 }
@@ -403,7 +403,7 @@ void edit_run() {
 		return;
 	}
 
-	init_loading_screen("Loading textures...");
+	init_loading_screen("Chargement des images...");
 	// Load textures
 	getTextures(userTables, db, titleMap, titleIdMap, iconMap);
 	stop_loading_screen();
@@ -480,7 +480,7 @@ void edit_run() {
 					case 0: {
 						char buffer[64+1];
 						snprintf(buffer, sizeof(buffer), "%s", menuItems.at(position).titleName.c_str());
-						if (osk_dialog_get_text("New app name:", buffer, 64, userId)) {
+						if (osk_dialog_get_text("Nouveau nom de l'application :", buffer, 64, userId)) {
 							multiSetValue(userTables, db, menuItems.at(position).titleId, "titleName", buffer, applyTo, userIndex);
 							// Update texture
 							if (titleMap[menuItems.at(position).titleName] != NULL) {
@@ -518,7 +518,7 @@ void edit_run() {
 					case 3: {
 						char buffer[16+1];
 						snprintf(buffer, sizeof(buffer), "%s", menuItems.at(position).sortPriority.c_str());
-						if (osk_dialog_get_text("New sort priority:", buffer, 16, userId)) {
+						if (osk_dialog_get_text("Nouvelle priorité d'affichage :", buffer, 16, userId)) {
 							multiSetValue(userTables, db, menuItems.at(position).titleId, "sortPriority", buffer, applyTo, userIndex);
 							// Update menu
 							getMenu(userTables.at(userIndex), db, menuItems, position, folder, itemFilter);
@@ -530,9 +530,9 @@ void edit_run() {
 					case 5: {
 						char buffer[16+1];
 						snprintf(buffer, sizeof(buffer), "%s", menuItems.at(position).parentalLevel.c_str());
-						if (osk_dialog_get_text("New parental level:", buffer, 16, userId)) {
+						if (osk_dialog_get_text("Nouveau niveau de contrôle parental :", buffer, 16, userId)) {
 							multiSetValue(userTables, db, menuItems.at(position).titleId, "parentalLevel", buffer, applyTo, userIndex);
-							show_message("%s now has Parental Level %s", menuItems.at(position).titleName.c_str(), buffer);
+							show_message("%s a maintenant le niveau de contrôle parental %s", menuItems.at(position).titleName.c_str(), buffer);
 							// Update menu
 							getMenu(userTables.at(userIndex), db, menuItems, position, folder, itemFilter);
 						}
@@ -542,13 +542,13 @@ void edit_run() {
 					// App Display Location
 					case 6: {
 						unsigned int displayLocation = 0;
-						if (show_dialog(DIALOG_TYPE_YESNO, "Display app in Home Screen?")) {
+						if (show_dialog(DIALOG_TYPE_YESNO, "Afficher l'application sur l'écran d'accueil ?")) {
 							displayLocation |= (1 << 0);
 						}
-						if (show_dialog(DIALOG_TYPE_YESNO, "Display app in Library?")) {
+						if (show_dialog(DIALOG_TYPE_YESNO, "Afficher l'application dans la bibliothèque ?")) {
 							displayLocation |= (1 << 2);
 						}
-						if (show_dialog(DIALOG_TYPE_YESNO, "Display app in 'TV & Video'?")) {
+						if (show_dialog(DIALOG_TYPE_YESNO, "Afficher l'application dans « TV et Vidéo » ?")) {
 							displayLocation |= (1 << 1);
 						}
 						multiSetValue(userTables, db, menuItems.at(position).titleId, "dispLocation", std::to_string(displayLocation), applyTo, userIndex);
@@ -561,11 +561,11 @@ void edit_run() {
 					case 7: {
 						if (menuItems.at(position).canRemove) {
 							multiSetValue(userTables, db, menuItems.at(position).titleId, "canRemove", "0", applyTo, userIndex);
-							show_message("%s is now irremovable", menuItems.at(position).titleName.c_str());
+							show_message("%s ne peut plus être supprimée", menuItems.at(position).titleName.c_str());
 						}
 						else {
 							multiSetValue(userTables, db, menuItems.at(position).titleId, "canRemove", "1", applyTo, userIndex);
-							show_message("%s is now removable", menuItems.at(position).titleName.c_str());
+							show_message("%s peut maintenant être supprimée", menuItems.at(position).titleName.c_str());
 						}
 						// Update menu
 						getMenu(userTables.at(userIndex), db, menuItems, position, folder, itemFilter);
@@ -580,7 +580,7 @@ void edit_run() {
 		}
 		if (buttonPressed(JSTICK_CIRCLE, false)) {
 			if (!isSelected) {
-				if (!unsavedChanges || show_dialog(DIALOG_TYPE_YESNO, "Are you sure you want to exit? Unsaved changes will be lost.")) {
+				if (!unsavedChanges || show_dialog(DIALOG_TYPE_YESNO, "Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.")) {
 					// Clean up
 					for (auto& pair : titleMap) {
 						if (pair.second != NULL) {
@@ -611,7 +611,7 @@ void edit_run() {
 			if (rc != 0) {
 				DEBUGLOG << "Copy failed!";
 				doOverwrite = false;
-				if (show_dialog(DIALOG_TYPE_YESNO, "Failed to backup original file. Continue anyway?")) {
+				if (show_dialog(DIALOG_TYPE_YESNO, "Échec de la sauvegarde du fichier original. Continuer quand même ?")) {
 					doOverwrite = true;
 				}
 			}
@@ -619,15 +619,15 @@ void edit_run() {
 				// Write the new app db
 				rc = writeDatabase("/system_data/priv/mms/app.db", db);
 				if (rc != 0) {
-					DEBUGLOG << "Failed to write db";
-					show_message("Failed to write db");
+					DEBUGLOG << "Échec de l'écriture de la base de données";
+					show_message("Échec de l'écriture de la base de données");
 
 					if (rc == -1) {
-						show_message("App.db may be corrupted.");
+						show_message("Le fichier app.db est peut-être endommagé.");
 					}
 				}
 				if (rc == 0) {
-					notify_popup(NOTIF_ICON, "Home Edited!");
+					notify_popup(NOTIF_ICON, "Écran d'accueil modifié !");
 					unsavedChanges = false;
 				}
 			}
@@ -691,12 +691,12 @@ void edit_run() {
 		drawGlyph(glyphSheet, GLYPH_R1, FRAME_WIDTH - 229 - 120, 15, 64);
 		drawTexture(textSwitchUsers, FRAME_WIDTH - 229 - 45, 20);
 
-		// "Select" textbox and menu
+		// "Sélectionner" textbox and menu
 		drawRectangle(
 			pxsidepad + padtile, pxypos + 2*pxtile, 2*pxtile, selectboxy, 
 			(isSelected) ? selectedColor : transparentColor
 		);
-		// Display the "Select" text
+		// Display the "Sélectionner" text
 		drawTexture(textSelect, pxsidepad + padtile + pxtile - 54, pxypos + 2*pxtile + selectboxy / 2 - 25);
 
 		if (isSelected) {
