@@ -101,7 +101,7 @@ jobs:
           mkdir -p orbis
           cd orbis
           cmake --toolchain ../cmake/openorbis.cmake \
-            -DCMAKE_C_FLAGS="-Wno-error=declaration-after-statement --target=x86_64-pc-freebsd12-elf -D__PS4__ -D__OPENORBIS__ -D__ORBIS__ -fPIC -funwind-tables -isysroot $OO_PS4_TOOLCHAIN -isystem $OO_PS4_TOOLCHAIN/include -I$OO_PS4_TOOLCHAIN/usr/include -I$OO_PS4_TOOLCHAIN/include" ..
+            -DCMAKE_C_FLAGS="-Wno-declaration-after-statement -Wno-error=declaration-after-statement --target=x86_64-pc-freebsd12-elf -D__PS4__ -D__OPENORBIS__ -D__ORBIS__ -fPIC -funwind-tables -isysroot $OO_PS4_TOOLCHAIN -isystem $OO_PS4_TOOLCHAIN/include -I$OO_PS4_TOOLCHAIN/usr/include -I$OO_PS4_TOOLCHAIN/include" ..
           make -j2
           install -m 0644 libSDL2.a "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
           mkdir -p "$OO_PS4_TOOLCHAIN/include/SDL2"
