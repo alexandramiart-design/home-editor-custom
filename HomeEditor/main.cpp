@@ -169,9 +169,9 @@ int main()
 	backups_init();
 
 	// Tooltip strings
-	textBack = CreateText(renderer, "Back", smallFont, fgColor);
-	textSaveChanges = CreateText(renderer, "Save changes", smallFont, fgColor);
-	textSwitchUsers = CreateText(renderer, "Switch users", smallFont, fgColor);
+	textBack = CreateText(renderer, "Retour", smallFont, fgColor);
+	textSaveChanges = CreateText(renderer, "Enregistrer les modifications", smallFont, fgColor);
+	textSwitchUsers = CreateText(renderer, "Changer d'utilisateur", smallFont, fgColor);
 
 	// Textures
 	selectMarker = pngToTexture(APP_PATH "images/pointer.png");
