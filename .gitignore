@@ -1,0 +1,7 @@
+*.bin
+*.pkg
+*.elf
+*.oelf
+*.gp4
+*.o
+param.sfo
