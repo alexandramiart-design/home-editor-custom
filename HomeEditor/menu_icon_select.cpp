@@ -26,7 +26,7 @@ std::string icon_select_run(std::string folder, std::vector<std::string> items) 
 	std::vector<SDL_Texture*> iconTextures;
 
 	// Display a loading screen
-	init_loading_screen("Loading textures...");
+	init_loading_screen("Chargement des images...");
 
 	for (const auto& item : items) {
 		// Text Texture
