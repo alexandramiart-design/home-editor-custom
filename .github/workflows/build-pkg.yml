@@ -55,6 +55,11 @@ jobs:
           unzip -o /tmp/pkgtool.zip -d "$OO_PS4_TOOLCHAIN/bin/linux"
           chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
 
+      - name: Install OpenOrbis library build rules
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/bucanero/oosdk_libraries/master/build_rules.mk -o "$OO_PS4_TOOLCHAIN/build_rules.mk"
+          test -s "$OO_PS4_TOOLCHAIN/build_rules.mk"
+
       - name: Checkout PS4 libraries
         uses: actions/checkout@v4
         with:
