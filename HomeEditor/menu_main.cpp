@@ -10,11 +10,11 @@
 std::vector<SDL_Texture*> textMainOptions;
 
 void main_init() {
-	textMainOptions.push_back(CreateText(renderer, "Enter Editor", smallFont, fgColor));
-	textMainOptions.push_back(CreateText(renderer, "Backups", smallFont, fgColor));
-	textMainOptions.push_back(CreateText(renderer, "Rebuild Database", smallFont, fgColor));
+	textMainOptions.push_back(CreateText(renderer, "Ouvrir l'éditeur", smallFont, fgColor));
+	textMainOptions.push_back(CreateText(renderer, "Sauvegardes", smallFont, fgColor));
+	textMainOptions.push_back(CreateText(renderer, "Reconstruire la base de données", smallFont, fgColor));
 	textMainOptions.push_back(CreateText(renderer, " ", smallFont, fgColor));
-	textMainOptions.push_back(CreateText(renderer, "Exit", smallFont, fgColor));
+	textMainOptions.push_back(CreateText(renderer, "Quitter", smallFont, fgColor));
 }
 
 void main_clean() {
@@ -52,7 +52,7 @@ void main_run() {
                     break;
                 }
                 default: {
-                    show_message("what?!");
+                    show_message("Quoi ?!");
                 }
             }
         }
