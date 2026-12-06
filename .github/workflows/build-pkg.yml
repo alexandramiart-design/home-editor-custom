@@ -95,6 +95,27 @@ jobs:
         working-directory: deps/ps4-libjbc
         run: make install
 
+      - name: Patch SDL2 PS4 C declarations for C99 compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("deps/SDL-PS4/src/joystick/ps4/SDL_sysjoystick.c")
+          s = p.read_text()
+          s = s.replace(
+              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickRumble:",
+              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    OrbisPadVibeParam param = {high_frequency_rumble / 256, low_frequency_rumble / 256};\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickRumble:"
+          )
+          s = s.replace("    OrbisPadVibeParam param = {high_frequency_rumble / 256, low_frequency_rumble / 256};\n    scePadSetVibration", "    scePadSetVibration")
+          s = s.replace(
+              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickSetLED:",
+              "    int index = (int) SDL_JoystickInstanceID(joystick);\n    OrbisPadColor color = {red, green, blue, 255};\n    if (index > ORBIS_USER_SERVICE_MAX_LOGIN_USERS) {\n        return SDL_SetError(\"PS4_JoystickSetLED:"
+          )
+          s = s.replace("    OrbisPadColor color = {red, green, blue, 255};\n    scePadSetLightBar", "    scePadSetLightBar")
+          if "OrbisPadVibeParam param" not in s or "OrbisPadColor color" not in s:
+              raise SystemExit("SDL2 source patch did not apply")
+          p.write_text(s)
+          PY
+
       - name: Build and install SDL2
         working-directory: deps/SDL-PS4
         run: |
