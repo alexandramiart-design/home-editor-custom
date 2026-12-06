@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout custom project
         uses: actions/checkout@v4
+        with:
+          ref: work/ci-build-ps4-pkg
 
       - name: Checkout upstream resources
         uses: actions/checkout@v4
